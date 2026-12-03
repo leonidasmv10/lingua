@@ -1,0 +1,17 @@
+{
+  "name": "Inglés con manzanas",
+  "short_name": "Inglés 🍎",
+  "description": "Lecciones breves de inglés para aprender con calma.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f5f3ed",
+  "theme_color": "#f5f3ed",
+  "icons": [
+    {
+      "src": "./apple.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

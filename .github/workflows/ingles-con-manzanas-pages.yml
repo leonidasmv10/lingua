@@ -20,15 +20,44 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ingles-con-manzanas
     steps:
       - name: Checkout
         uses: actions/checkout@v6
       - name: Configure GitHub Pages
+        id: pages
         uses: actions/configure-pages@v5
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+      - name: Export Next.js
+        run: npm run build
+        env:
+          NEXT_STATIC_EXPORT: "1"
+          NEXT_PUBLIC_BASE_PATH: ${{ steps.pages.outputs.base_path }}
+          NEXT_TELEMETRY_DISABLED: "1"
       - name: Upload app
         uses: actions/upload-pages-artifact@v4
         with:
-          path: ./ingles-con-manzanas
+          path: ./ingles-con-manzanas/out
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
+      - name: Confirm the published page uses UTF-8
+        env:
+          PAGE_URL: ${{ steps.deployment.outputs.page_url }}
+        run: |
+          curl --fail --silent --show-error --location --retry 5 --retry-all-errors \
+            --retry-delay 4 --max-time 12 "${PAGE_URL}?revision=${GITHUB_SHA}" --output /tmp/ingles-index.html
+          node --input-type=module <<'JS'
+          import { readFileSync } from 'node:fs';
+          const html = new TextDecoder('utf-8', { fatal: true }).decode(readFileSync('/tmp/ingles-index.html'));
+          if (!html.includes('El inglés se aprende') || !html.includes('Oración') && !html.includes('oración') || html.includes('\uFFFD')) {
+            throw new Error('The published page does not contain the expected Spanish text.');
+          }
+          JS
